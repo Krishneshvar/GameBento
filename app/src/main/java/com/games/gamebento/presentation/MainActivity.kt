@@ -1,4 +1,4 @@
-package com.games.gamebento
+package com.games.gamebento.presentation
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity

@@ -2,65 +2,75 @@
 
 ```
 com.gamebento.app/
-├── core/                               # THE SHELL ENGINE & SYSTEM SERVICES
-│   ├── contract/                       # Strict Game Interfaces & Lifecycle Hooks
-│   │   ├── GameContract.kt             # Interface all games must implement
-│   │   ├── GameLifecycleState.kt       # Enum: INITIALIZING, RUNNING, PAUSED, TERMINATED
-│   │   └── GameSaveState.kt            # Base class / interface for serializable states
-│   │
-│   ├── prng/                           # Deterministic Seed & Randomness Core
-│   │   ├── DeterministicRng.kt         # Mulberry32 / Xoshiro implementation
-│   │   └── SeedEncoder.kt              # Deep link parsing & version pinning
-│   │
-│   ├── hardware/                       # Hardware & OS Managers
-│   │   ├── AudioManager.kt             # SoundPool wrapper with audio-focus listening
-│   │   ├── HapticController.kt         # VibrationEffect wrapper with fallbacks
-│   │   ├── WakeLockManager.kt          # Screen wake-lock management during gameplay
-│   │   └── ThermalObserver.kt          # PowerManager thermal listener (drops target FPS)
-│   │
-│   ├── storage/                        # Persistence Layer
-│   │   ├── db/                         # Room Database (Schema, DAOs, Migrations)
-│   │   │   ├── BentoDatabase.kt
-│   │   │   ├── dao/                    # ScoreDao, GameStateDao, AchievementDao
-│   │   │   └── entity/                 # GameSaveEntity, HighScoreEntity
-│   │   ├── datastore/                  # Preferences DataStore (Themes, Haptics, Volume)
-│   │   └── security/                   # Android Keystore & Salt-Hash Checksum Guard
-│   │
-│   ├── diagnostics/                    # Offline Logging & Performance
-│   │   ├── LocalLogRotator.kt          # Capped 5MB file logger in internal cache
-│   │   ├── CrashBoundary.kt            # UncaughtExceptionHandler / Compose ErrorBoundary
-│   │   └── BugReportExporter.kt        # Compiles device specs & logs into Markdown
-│   │
-│   └── ui/                             # Shell Design System (Soft UI / Claymorphism)
-│       ├── theme/                      # Color.kt (Electric Indigo, Mint Burst), Typography.kt
-│       ├── components/                 # BentoCard, SoftButton, PauseDialog, HubGrid
-│       └── mascot/                     # "Bit" Lottie / Compose Canvas animations & state
 │
-├── games/                              # GAME MODULES (Strictly Decoupled)
-│   ├── sudoku/
-│   │   ├── domain/                     # Pure Kotlin PCG algorithms, grid solver, validation
-│   │   │   ├── model/                  # SudokuBoard, Cell, Difficulty
-│   │   │   └── engine/                 # SudokuGenerator(seed, prng)
-│   │   ├── presentation/               # MVVM Presentation
-│   │   │   ├── SudokuViewModel.kt      # Manages timer, cell selection, undo stack
-│   │   │   ├── SudokuUiState.kt        # Immutable UI state data class
-│   │   │   └── ui/                     # SudokuScreen.kt, SudokuGridCanvas.kt
-│   │   └── SudokuModule.kt             # Registers Sudoku into the GameContract registry
+├── 📂 core/                               # THE ARCADE SHELL ENGINE
+│   ├── 📂 contract/                       # Core system definitions
+│   │   ├── 📄 GameContract.kt             # Interface implemented by all game engines
+│   │   ├── 📄 GameLifecycleState.kt       # Enum: INITIALIZING, RUNNING, PAUSED, etc.
+│   │   └── 📄 GameSaveState.kt            # Base serialization protocol for game states
 │   │
-│   ├── minesweeper/
-│   │   ├── domain/                     # Mine placement, flood-fill algorithm
-│   │   ├── presentation/               # MinesweeperViewModel, MinesweeperUiState, UI
-│   │   └── MinesweeperModule.kt
+│   ├── 📂 prng/                           # Centralized seed & generation systems
+│   │   ├── 📄 DeterministicRng.kt         # Custom Mulberry32 / Xoshiro core
+│   │   └── 📄 SeedEncoder.kt              # Seed hashing and sharing utilities
 │   │
-│   └── wordle/                         # (Follows the identical Clean/MVVM structure)
+│   ├── 📂 hardware/                       # Physical system wrappers
+│   │   ├── 📄 AudioManager.kt             # Low-latency SoundPool controller
+│   │   ├── 📄 HapticController.kt         # Haptic feedback & fallback vibration engine
+│   │   ├── 📄 WakeLockManager.kt          # Keeps screen awake during active inputs
+│   │   └── 📄 ThermalObserver.kt          # Mitigates performance throttling
+│   │
+│   ├── 📂 storage/                        # Centralized local persistence
+│   │   ├── 📂 db/                         # Room Database infrastructure
+│   │   │   ├── 📄 BentoDatabase.kt        # Primary SQLite access layer
+│   │   │   ├── 📂 dao/                    # ScoreDao, GameStateDao, AchievementDao
+│   │   │   └── 📂 entity/                 # Polymorphic GameSaveEntity, HighScoreEntity
+│   │   ├── 📂 datastore/                  # User settings preferences engine
+│   │   └── 📂 security/                   # Android Keystore checksum / salt generation
+│   │
+│   └── 📂 diagnostics/                    # Production observability utilities
+│       ├── 📄 LocalLogRotator.kt          # Internal log wrapper capped to 5MB
+│       ├── 📄 CrashBoundary.kt            # Global error interception layout
+│       └── 📄 BugReportExporter.kt        # Exports debug logs to Markdown file
+│   
+├── 📂 games/                              # ISOLATED INDEPENDEPENDENT GAMES
+│   ├── 📂 sudoku/
+│   │   ├── 📂 data/                       # [NEW] Optional game repositories or assets
+│   │   │   └── 📄 SudokuRepository.kt     # Fetches/saves puzzle runs via Core Storage
+│   │   ├── 📂 domain/                     # Pure logic and puzzle calculations (No Android dependencies)
+│   │   │   ├── 📂 model/                  # SudokuBoard, Cell, Difficulty
+│   │   │   └── 📂 engine/                 # SudokuGenerator(seed, prng), SudokuSolver
+│   │   ├── 📂 presentation/               # MVVM Layer for Sudoku
+│   │   │   ├── 📄 SudokuViewModel.kt      # Manages undo history stacks and timers
+│   │   │   ├── 📄 SudokuUiState.kt        # Immutable snapshot of the entire game screen
+│   │   │   └── 📂 view/                   # Composable layout components (SudokuScreen.kt)
+│   │   └── 📂 di/                         # Dependency Injection setup
+│   │       └── 📄 SudokuModule.kt         # Integrates Sudoku into Core's GameContract registry
+│   │
+│   └── 📂 wordle/                         # (Follows identical Clean Architecture rules)
+│       ├── 📂 data/                       # Handles word file processing
+│       │   └── 📄 WordleRepository.kt     # Streams localized text files from raw assets
+│       ├── 📂 domain/                     # Validates inputs and scores board matrices
+│       └── 📂 presentation/               # WordleViewModel, WordleUiState, WordleScreen.kt
 │
-└── presentation/                       # TOP-LEVEL SHELL NAVIGATION & HUB
-    ├── MainActivity.kt                 # Single-activity host
-    ├── navigation/                     # Navigation Compose / Back-stack interceptors
-    ├── hub/                            # Main Dashboard (Game selector, stats summary)
-    │   ├── HubViewModel.kt
-    │   └── HubScreen.kt
-    └── runner/                         # Sandboxed Game Container Screen
-    ├── GameRunnerViewModel.kt
-    └── GameRunnerScreen.kt
+├── 📂 presentation/                       # ROOT APPLICATION CONTAINER & NAV UI
+│   ├── 📄 MainActivity.kt                 # Single-Activity core entry point
+│   │
+│   ├── 📂 navigation/                     # App-wide visual mapping
+│   │   ├── 📄 BentoNavGraph.kt            # Standard Compose back-stack transitions
+│   │   └── 📄 NavArguments.kt             # Explicit configuration definitions (e.g. passing Seeds)
+│   │
+│   ├── 📂 hub/                            # Universal Home / Arcade selection hub
+│   │   ├── 📄 HubViewModel.kt             # Tracks total play times and collects achievements
+│   │   ├── 📄 HubUiState.kt               # Active layout states for the homepage
+│   │   └── 📂 view/                       # Composable structures (HubScreen.kt, DashboardGrid.kt)
+│   │
+│   └── 📂 runner/                         # Universal Game Launcher Environment
+│       ├── 📄 GameRunnerViewModel.kt      # Attaches game life-cycles to hardware services
+│       ├── 📄 GameRunnerUiState.kt        # Overlay layers (Universal Pause Menu, Crash Views)
+│       └── 📂 view/                       # Composable layout container (GameRunnerScreen.kt)
+│   
+└── 📂 ui/                             # APPLICATION DESIGN SYSTEM (Common UI Elements)
+    ├── 📂 theme/                      # Styling rules (Color.kt, Type.kt, Theme.kt)
+    ├── 📂 components/                 # Reusable blocks (BentoCard, SoftButton, PauseDialog)
+    └── 📂 mascot/                     # Standardized animations ("Bit" Canvas/Lottie engine)
 ```
